@@ -46,7 +46,7 @@
 
 #define __slash_command(_ident, _name, _func, _completer, _args, _help) 	\
 	__attribute__((section("slash")))\
-	__attribute__((aligned(4)))\
+	__attribute__((__aligned__(__alignof__(struct slash_command)))) \
 	__attribute__((used))\
 	const struct slash_command _ident = {\
 		.name  = _name,\

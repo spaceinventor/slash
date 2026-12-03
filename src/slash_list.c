@@ -4,16 +4,6 @@
 
 #include <sys/queue.h>
 
-/**
- * The storage size (i.e. how closely two slash_command structs are packed in memory)
- * varies from platform to platform (in example on x64 and arm32). This macro
- * defines two param_t structs and saves the storage size in a define.
- */
-#ifndef SLASH_STORAGE_SIZE
-static struct slash_command command_size_set[2] __attribute__((aligned(1)));
-#define SLASH_STORAGE_SIZE ((intptr_t) &command_size_set[1] - (intptr_t) &command_size_set[0])
-#endif
-
 static SLIST_HEAD(slash_list_head_s, slash_command) slash_list_head = {0};
 
 struct slash_command * slash_list_iterate(slash_list_iterator * iterator) {
@@ -70,7 +60,7 @@ int slash_list_remove(const struct slash_command * item) {
 	}
 }
 
-int slash_list_init() {
+int slash_list_init(void) {
 
 	/**
 	 * GNU Linker symbols. These will be autogenerate by GCC when using
@@ -85,7 +75,7 @@ int slash_list_init() {
 	while (iterator.element != &__stop_slash) {
 		slash_list_add(iterator.element);
 
-		iterator.element = (struct slash_command *)(intptr_t)((char *)iterator.element + SLASH_STORAGE_SIZE);
+		iterator.element++;
 	}
 
 	return 0;
