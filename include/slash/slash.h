@@ -148,6 +148,7 @@ struct slash {
 	int signal;
 	int busy;
 	int last_result;
+	bool show_error;
 
 	/* Line editing */
 	size_t line_size;

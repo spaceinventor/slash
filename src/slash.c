@@ -499,6 +499,7 @@ int slash_execute(struct slash *slash, char *org_line)
 		slash_printf(slash, "No such command: %s\n", line);
 		/* Yes, processed_cmd_line maybe NULL, but the man page says it's ok, so we save an "if" statement */
 		free(processed_cmd_line);
+		slash->show_error = true;
 		slash->last_result = SLASH_ENOENT;
 		return slash->last_result;
 	}
@@ -509,7 +510,7 @@ int slash_execute(struct slash *slash, char *org_line)
 	if (!command->func) {
 		/* Yes, processed_cmd_line maybe NULL, but the free() man page says it's ok, so we save an "if" statement */
 		free(processed_cmd_line);
-		slash->last_result = SLASH_EINVAL;
+		slash->show_error = true;
 		return slash->last_result;
 	}
 
@@ -518,7 +519,7 @@ int slash_execute(struct slash *slash, char *org_line)
 		slash_printf(slash, "Mismatched quotes\n");
 		/* Yes, processed_cmd_line maybe NULL, but the free() man page says it's ok, so we save an "if" statement */
 		free(processed_cmd_line);
-		slash->last_result = SLASH_EINVAL;
+		slash->show_error = true;
 		return slash->last_result;
 	}
 
@@ -549,6 +550,10 @@ int slash_execute(struct slash *slash, char *org_line)
 	free(processed_cmd_line);
 
 	slash->busy = 0;
+
+	if (slash->last_result != SLASH_SUCCESS) {
+		slash->show_error = true;
+	}
 
 	return slash->last_result;
 }
@@ -866,6 +871,9 @@ static void slash_backspace(struct slash *slash)
 		memmove(&slash->buffer[slash->cursor],
 			&slash->buffer[slash->cursor + 1], slash->length - slash->cursor);
 		slash->buffer[slash->length] = '\0';
+	} else {
+		slash->show_error = false;
+		slash_refresh(slash, 0);
 	}
 }
 
@@ -927,6 +935,7 @@ void slash_sigint(struct slash *slash, int signum) {
 	if (slash->busy) {
 		slash->signal = signum;
 	} else {
+		slash->show_error = false;
 		slash_reset(slash);	
 		slash_refresh(slash, 0);
 	}
